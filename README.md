@@ -1,74 +1,78 @@
-# Portfolio
-Selection of repositories and papers
+# Portfolio — Matthew Ozon
 
-showcasing optimization and inverse problem applications, record of application of Neural Networks
+**Bayesian inference, inverse problems and uncertainty quantification**, applied to atmospheric physics, medical imaging and biotech.
 
-Some applications are published in peer reviewed papers, some are standalone GitHub repositories
+I build models that estimate hidden quantities from indirect, noisy measurements, and say how much those estimates can be trusted. This page collects peer-reviewed work and code that shows that approach in practice: from physics-based Bayesian inversion to neural networks with uncertainty estimates.
 
-Data representation?
+**Core methods:** Bayesian inversion · uncertainty quantification · convex and stochastic optimization · physics-informed ML · deep learning (CNNs, transformers)
+**Languages:** Julia · Python (PyTorch) · C/C++
 
-convex optimization, stochastic optimization
+| Project | What it shows | Stack | Status |
+|---|---|---|---|
+| [BAYROSOL](#bayrosol) | Parameter estimation with uncertainties for a physical dynamic model | Julia | Published (GMD, ACP 2021) |
+| [AeroInverter](#aeroinverter) | Combining heterogeneous instruments into one estimate | Julia | Published (J. Aerosol Sci.) |
+| [Event classification](#cnn-classification-of-atmospheric-data) | Transfer learning on 20 years of measurements | CNN (AlexNet) | Published (ACP 2018) |
+| [Tractography](#stochastic-optimization-for-cardiac-tractography-phd) | Simulated annealing on graphs, MRI | C/C++ | PhD work |
+| [PINN segmentation](#physics-informed-segmentation-of-time-series) | Detecting regime changes in stochastic signals | PyTorch | Complete |
+| [Iceberg UQ](#iceberg-vs-ship-classification-with-uncertainty-ongoing) | Uncertainty on SAR image classification | Julia / Flux.jl | Ongoing |
+| [CASMI26](#casmi26--molecule-identification-from-mass-spectra-ongoing) | Ranked candidate structures from mass spectra | PyTorch, transformers | Ongoing |
+| [BioReason](#bioreason-ongoing) | Hypothesis-reasoning agent with Bayesian UQ | PyTorch, LLMs, RAG | Ongoing |
 
-the projects are implemented
+---
 
+## Published work
 
-# Published work
+### BAYROSOL
+**Problem:** estimate the parameters of the general dynamic equation for aerosol particles (particulate matter suspended in the atmosphere) from measurements, with their uncertainties.
+**Approach:** a suite of Julia packages for Bayesian estimation of the model's parameters.
+**Papers:**
+- Mathematical framework and validation on simulated data — [Geoscientific Model Development, 2021](https://gmd.copernicus.org/articles/14/3715/2021/)
+- Application to a non-trivial atmospheric chemistry experiment — [Atmospheric Chemistry and Physics, 2021](https://acp.copernicus.org/articles/21/12595/2021/acp-21-12595-2021.html)
+- Inverting and combining data from independent, heterogeneous instruments — [Journal of Aerosol Science](https://www.sciencedirect.com/science/article/pii/S0021850221005930)
 
-## BAYROSOL
+**Code:** [BAYROSOL.jl](https://github.com/matthewozon/BAYROSOL.jl) (also archived on Zenodo)
 
-BAYROSOL is a suite of packages that allow for parameter estimation (along with associated uncertainties) of the general dynamic equation for aerosol particles (particulate matter in suspension in the atmosphere). The Julia code is published on Zenodo (and of GitHub [BAYROSOL.jl](https://github.com/matthewozon/BAYROSOL.jl/tree/master)).
+### AeroInverter
+**Problem:** different instruments measure the same aerosol population in different, incompatible ways.
+**Approach:** several methods for combining data from multiple sources into a single estimate of the quantity of interest.
+**Paper:** [Journal of Aerosol Science](https://www.sciencedirect.com/science/article/pii/S0021850221005930) · **Code:** [AeroInverter](https://version.helsinki.fi/atm-public/aeroinverter)
 
-The paper lying the mathematical grounds and tests on simulated data is available in the journal [GMD](https://gmd.copernicus.org/articles/14/3715/2021/), and an application to experimental data can be found in the journal [ACP](https://acp.copernicus.org/articles/21/12595/2021/acp-21-12595-2021.html) (it is an application to non-trivial atmospheric chemistry experiment). This framework has also been used for inverting/combining data from multiple sources (i.e. coming from non-homogeneous independent type of measurement devices) in the [Journal of Aerosol Science](https://www.sciencedirect.com/science/article/pii/S0021850221005930)
+### CNN classification of atmospheric data
+**Problem:** classify 20 years of atmospheric measurements consistently, a task previously done by eye.
+**Approach:** represent the data as 2D heat maps and fine-tune the last layers of a pretrained AlexNet.
+**Paper:** [Atmospheric Chemistry and Physics, 2018](https://acp.copernicus.org/articles/18/9597/2018/)
 
-## AeroInverter
+### Stochastic optimization for cardiac tractography (PhD)
+**Problem:** reconstruct fibre tracts from cardiac diffusion MRI.
+**Approach:** simulated annealing on graphs, implemented in C/C++.
+**Code:** [OptimalCardiacTractography](https://github.com/matthewozon/OptimalCardiacTractography/tree/master/algorithm/tractography) (research code, less polished than the other repositories)
 
-Still applied to aerosol physics, the package [AeroInverter](https://version.helsinki.fi/atm-public/aeroinverter) is showcased in the [Journal of Aerosol Science](https://www.sciencedirect.com/science/article/pii/S0021850221005930); there we designed multiple methods for combining data from multiple sources and estimate the quantity of interest. 
+---
 
-## Classification
+## Independent projects
 
-An application of Convolutional Neural Network to classification of images in published in [ACP](https://acp.copernicus.org/articles/18/9597/2018/). This project arose from a simple problem, classifying 20 years worth of atmospheric data is a consistent way; we chose to train a few layers from the pretrained AlexNet model and specialize it to specific representation of our data (in the form of 2D heat maps)
+### Physics-informed segmentation of time series
+**Problem:** detect when an observed system switches from one state to another, from a noisy stochastic signal.
+**Approach:** a physics-informed neural network for joint segmentation and classification.
+**Code:** [PINN-for-Segmentation-and-Classification](https://github.com/matthewozon/PINN-for-Segmentation-and-Classification) · Python, PyTorch
 
+### Iceberg vs ship classification with uncertainty (ongoing)
+**Problem:** classify Sentinel-1 SAR image patches as iceberg or ship, and know when the classifier is unsure.
+**Approach:** a CNN in [Flux.jl](https://fluxml.ai/Flux.jl/stable/); the focus is the uncertainty estimate, not the accuracy alone.
+**Data:** [Kaggle Statoil/C-CORE Iceberg Classifier Challenge](https://www.kaggle.com/c/statoil-iceberg-classifier-challenge) (late submission)
+**Code:** repository private until release, available on request · Julia
 
+### CASMI26 — molecule identification from mass spectra (ongoing)
+**Problem:** predict the 2D chemical structure of unknown small molecules from their mass spectra.
+**Approach:** library matching combined with transformers; the output is a ranked list of plausible candidate molecules.
+**Data:** [Kaggle Enveda CASMI26 challenge](https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra)
+**Code:** repository private until release, available on request · Python, PyTorch
 
-# GitHub repository
+### BioReason (ongoing)
+**Problem:** generate and rank biological hypotheses with a measure of confidence.
+**Approach:** fine-tuned language models, retrieval-augmented generation and Bayesian uncertainty quantification.
+**Code:** repository private until release, available on request · Python, PyTorch
 
-This is  selection of repository of interest, not necessarily from a coding point of view, but to show what I am able to create and bring as a person that can reason (for the rest, an AI agent can do most of it)
+---
 
-Note that not all repository are public yet, but will soon become once they are ready enough for sharing... some projects are still on going. If you show any interest in knowing more about specific repositories, I'd be happy to talk about it.
-
-## PINN-for-Segmentation-and-Classification
-
-The repository [PINN-for-Segmentation-and-Classification](https://github.com/matthewozon/PINN-for-Segmentation-and-Classification) shows an application of Physics Informed Neural Network applied to segmentation and classification of stochastic time series. The purpose is to detect significant changes in a signal that would suggest that the observed system flipped from one state to another.
-
-Implemented in python, using PyTorch.
-
-## StateOilIceberg (On going)
-
-[StateOilIceberg](https://github.com/matthewozon/StateOilIceberg) is a Julia repository that shows an application of the framework [Flux.jl](https://fluxml.ai/Flux.jl/stable/) for training a CNN, but this in not the main point of the repository; it is the attempt to estimate uncertainty on the classification (ship vs iceberg). 
-
-(Will be a late entry to the Kaggle competition [Kaggle Statoil/C-CORE Iceberg Classifier Challenge](https://www.kaggle.com/c/statoil-iceberg-classifier-challenge))
-
-
-## CASMI26 (On going)
-
-[CASMI26](https://github.com/matthewozon/casmi26) is a Python repository built for predicting the 2D chemical structure of small (unknown) molecules from mass spectra. The model relies on library matching and transformers for creating on output that is an array of multiple plausible ranked candidate molecules.
-
-Implemented in python, using PyTorch.
-
-(Aimed at becoming an entry to the Kaggle competition [Kaggle Statoil/C-CORE Iceberg Classifier Challenge](https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra) if I can dedicate enough time before the deadline)
-
-## BioReason (On going)
-
-A biological hypothesis reasoning agent combining fine-tuned language models, retrieval-augmented generation, and Bayesian uncertainty quantification.
-
-[BioReason](https://github.com/matthewozon/bioreason)
-
-Implemented in python, using PyTorch.
-
-
-## Stochastic optimization
-
-An important piece on my PhD work is about stochastic optimization (simulated annealing) on graphs and applied to specific Magnetic Resonance Images (MRI). The tools were developed in C/C++ [Tractoraphy tools](https://github.com/matthewozon/OptimalCardiacTractography/tree/master/algorithm/tractography). This is not as well organized as some other repository, but it captures the essence of my work. 
-
-
-
+Happy to walk through any of these in more detail
